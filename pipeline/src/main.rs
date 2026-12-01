@@ -2034,6 +2034,11 @@ fn pts_grid(a: &Args, k: [f64; 4], depth: &Depth, rgb: &[u8], w: usize, h: usize
                 if u < 2 || u + 2 >= w {
                     continue;
                 }
+                // 햇빛 · 유리 반사로 포화된 화소(RGB 셋 다 245 이상)는 깊이도 번져 창 쪽 흰 점 안개를 만듦 → 지도에 안 넣음
+                let o0 = (v * w + u) * 3;
+                if rgb[o0] >= 245 && rgb[o0 + 1] >= 245 && rgb[o0 + 2] >= 245 {
+                    continue;
+                }
                 let pc = [ax[u] * z, ay[v] * z, z];
                 if pc[2] < maxd && !depth_edge_in(win, w, u, 2) && facing(win, w, 5, &ax, ayw, u, 2, &pc) {
                     dr[gx] = smooth_depth(win, w, u, 2);
